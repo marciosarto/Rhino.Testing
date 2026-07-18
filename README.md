@@ -140,6 +140,47 @@ Using `RhinoTestFixtureAttribute` is usually better since it allows using RhinoC
 
 Is also means you do not have to add an implementation of `RhinoSetupFixture` in your tests to initialize Rhino.
 
+#### RhinoCommon Types in Type Declarations (Startup Hook)
+
+`RhinoTestFixtureAttribute` covers RhinoCommon data used by tests and test data sources, but it cannot help when RhinoCommon types appear in the *declarations* of types in your test assembly. NUnit calls `Assembly.GetTypes()` during test discovery — before any fixture or attribute runs — and fails the whole assembly if a single type cannot be loaded. For example:
+
+```csharp
+    public interface IPointHost
+    {
+        Point3d Location { get; }
+    }
+
+    public sealed class PointHost : IPointHost { /* ... */ }
+
+    // Loading this type during discovery forces the CLR to build PointHost's
+    // interface map, which resolves the Point3d signature and requires
+    // RhinoCommon.dll — discovery fails with "NUnit failed to load ..." and
+    // the runner reports that no tests are available.
+    public sealed class PointHostComparer : IHostComparer<PointHost> { /* ... */ }
+```
+
+On .NET (Core), Rhino.Testing ships a [startup hook](https://github.com/dotnet/runtime/blob/main/docs/design/features/host-startup-hook.md) that registers an assembly resolver for the Rhino system directory before the testhost runs, so discovery can load such types. Enable it with a `.runsettings` file:
+
+```xml
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <DOTNET_STARTUP_HOOKS>Rhino.Testing</DOTNET_STARTUP_HOOKS>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
+```
+
+and point your test project at it:
+
+```xml
+<PropertyGroup>
+  <RunSettingsFilePath>$(MSBuildProjectDirectory)\my.runsettings</RunSettingsFilePath>
+</PropertyGroup>
+```
+
+The hook only registers a passive resolver (probing `RhinoSystemDirectory` the same way `RhinoInside.Resolver` does); Rhino itself is still initialized by your setup fixture or `RhinoTestFixtureAttribute`. Startup hooks are not supported on .NET Framework — there, keep such types in a separate non-test assembly instead.
+
 #### Using Setup Attribute
 
 Add `RhinoTestFixtureAttribute` to any class to ensure Rhino is initialized for your test:

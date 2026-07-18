@@ -1,5 +1,8 @@
 # Change Log
 
+## [8.0.29-beta]
+- Added a .NET startup hook (`DOTNET_STARTUP_HOOKS=Rhino.Testing`) so test discovery can load types whose declarations reference RhinoCommon
+
 ## [8.0.28-beta] - 2025-05-12
 - Resolver bug fixes
 
