@@ -12,6 +12,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RunSettingsFilePath>$(MSBuildProjectDirectory)\Rhino.Testing.Tests.StartupHook.runsettings</RunSettingsFilePath>
+    <!-- Program.cs provides the entry point used by DiscoveryTypeScanTests. -->
+    <GenerateProgramFile>false</GenerateProgramFile>
   </PropertyGroup>
 
   <ItemGroup>
