@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <EnvironmentVariables>
+      <!-- Runs StartupHook.Initialize() in the testhost before test discovery, so Rhino
+           assemblies resolve from the Rhino installation (see src/Rhino.Testing/StartupHook.cs).
+           Ignored on .NET Framework, which does not support startup hooks. -->
+      <DOTNET_STARTUP_HOOKS>Rhino.Testing</DOTNET_STARTUP_HOOKS>
+    </EnvironmentVariables>
+  </RunConfiguration>
+</RunSettings>
